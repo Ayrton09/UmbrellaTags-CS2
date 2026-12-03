@@ -1,0 +1,36 @@
+[Settings]
+Tag = "{red}[CSS] "
+DeadName = "☠ "
+NoneName = "{White}(NONE) "
+SpecName = "{Purple}(SPEC) "
+TName = "{Yellow}(T) "
+CTName = "{Blue}(CT) "
+# Permissions allowed to use the visibility toggle command.
+# '#' prefix = admin group, otherwise a permission flag. Empty list = no permission required.
+VisibilityPermissions = [ "@css/admin" ]
+
+[Commands]
+TagsReload = [ "css_tags_reload" ]
+Visibility = [ "css_toggletags", "css_visibility" ]
+
+[Default]
+ScoreTag = ""
+ChatTag = "{Grey}[Player] "
+ChatColor = "{White}"
+NameColor = "{TeamColor}"
+ChatSound = true
+
+[[Tags]]
+Role = "76561198000000000"
+ScoreTag = ""
+ChatTag = "{Red}[DEV] "
+ChatColor = "{green}"
+NameColor = "{TeamColor}"
+ChatSound = false
+
+[[Tags]]
+Role = "#OWNER"
+ScoreTag = ""
+ChatTag = "{Red}[OWNER] "
+ChatColor = "{green}"
+NameColor = "{TeamColor}"

@@ -1,0 +1,68 @@
+# Build output
+**/bin/
+**/obj/
+BuildOutput/
+/package/
+/release-artifacts/
+*.zip
+*.pdb
+
+# Real runtime configs (the example at the root is the tracked one)
+/configs/
+umbrellatags.toml
+cs2-tags.toml
+cs2-tags.json
+
+# Private keys and certificates
+*.pem
+*.key
+*.pfx
+*.p12
+*.ppk
+id_rsa*
+id_ed25519*
+
+# Environment files (only the example is tracked)
+.env
+.env.*
+!.env.example
+
+# Tokens and credentials
+credentials*.json
+secrets*.json
+tokens.json
+*token*.json
+password*
+*.password
+*.token
+*.secret
+
+# Local databases
+*.db
+*.db3
+*.db-journal
+*.db-shm
+*.db-wal
+*.sqlite*
+
+# Logs, dumps and backups
+/logs/
+*.log
+*.dmp
+*.bak
+*.backup
+*.orig
+*~
+
+# Assistant and editor folders
+.claude/
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+
+# OS metadata
+Thumbs.db
+Desktop.ini
+.DS_Store

@@ -1,0 +1,93 @@
+name: Build
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: "10.0.x"
+
+      - name: Build
+        run: dotnet build UmbrellaTags/UmbrellaTags.csproj -c Release
+
+      - name: Check that the csproj version matches ModuleVersion
+        shell: bash
+        run: |
+          CSPROJ=$(sed -n 's:.*<Version>\(.*\)</Version>.*:\1:p' UmbrellaTags/UmbrellaTags.csproj | head -n1 | tr -d '\r')
+          MODULE=$(sed -n 's/.*ModuleVersion => "\([^"]*\)".*/\1/p' UmbrellaTags/src/UmbrellaTagsPlugin.cs | head -n1 | tr -d '\r')
+          echo "csproj Version: $CSPROJ, ModuleVersion: $MODULE"
+          if [ -z "$CSPROJ" ] || [ "$CSPROJ" != "$MODULE" ]; then
+            echo "::error::Version in UmbrellaTags.csproj ($CSPROJ) does not match ModuleVersion ($MODULE)"
+            exit 1
+          fi
+
+  package:
+    needs: build
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: "10.0.x"
+
+      - name: Build
+        run: dotnet build UmbrellaTags/UmbrellaTags.csproj -c Release
+
+      - name: Assemble the zip
+        id: pack
+        run: |
+          VERSION=$(sed -n 's:.*<Version>\(.*\)</Version>.*:\1:p' UmbrellaTags/UmbrellaTags.csproj | head -n1 | tr -d '\r')
+          PLUGIN=BuildOutput/plugins/umbrellatags
+          SHARED=BuildOutput/shared/TagsApi
+
+          for f in "$PLUGIN/umbrellatags.dll" "$PLUGIN/umbrellatags.deps.json" "$PLUGIN/umbrellatags.example.toml" "$SHARED/TagsApi.dll" "$SHARED/TagsApi.deps.json"; do
+            if [ ! -f "$f" ]; then
+              echo "::error::$f is missing after the build"
+              exit 1
+            fi
+          done
+
+          if [ -f "$PLUGIN/TagsApi.dll" ]; then
+            echo "::error::TagsApi.dll must not be in the plugin folder"
+            exit 1
+          fi
+
+          ROOT=package/addons/counterstrikesharp
+          rm -rf package
+          mkdir -p "$ROOT/plugins/umbrellatags" "$ROOT/shared/TagsApi"
+          cp "$PLUGIN/umbrellatags.dll" "$PLUGIN/umbrellatags.deps.json" "$PLUGIN/umbrellatags.example.toml" "$ROOT/plugins/umbrellatags/"
+          cp LICENSE "$ROOT/plugins/umbrellatags/"
+          cp "$SHARED/TagsApi.dll" "$SHARED/TagsApi.deps.json" "$ROOT/shared/TagsApi/"
+
+          (cd package && zip -r "../UmbrellaTags-${VERSION}.zip" addons)
+          unzip -l "UmbrellaTags-${VERSION}.zip"
+          echo "name=UmbrellaTags-${VERSION}" >> "$GITHUB_OUTPUT"
+          echo "zip=UmbrellaTags-${VERSION}.zip" >> "$GITHUB_OUTPUT"
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ steps.pack.outputs.name }}
+          path: ${{ steps.pack.outputs.zip }}
