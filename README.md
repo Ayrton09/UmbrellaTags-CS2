@@ -45,7 +45,7 @@ Umbrella Tags replaces the stock chat line with its own formatted line: `[dead m
 - Config checked at every load and reload, with one log warning per problem
 - Reload commands that keep the previous config when the new file is invalid
 - Public chat is sent per player, so the first public chat message after a server start no longer disconnects the sender with a netchan overflow
-- Dead-to-living chat filtering only when `sv_deadtalk`, `sv_allchat` and `sv_full_alltalk` are all off (never with CS2 defaults)
+- Dead and spectator chat hidden from living players with `sv_deadtalk 0`, like the stock chat
 - Tag state survives map changes, and a hot reload publishes a fresh API instance
 - Refuses to load next to the original cs2-tags instead of answering every chat line twice
 - Copies an existing cs2-tags config on first load
@@ -103,6 +103,8 @@ TName = "{Yellow}(T) "
 CTName = "{Blue}(CT) "
 # Who may use the visibility toggle. '#' prefix = admin group, otherwise a permission flag. Empty list = everyone.
 VisibilityPermissions = [ "@css/admin" ]
+# true = spectator messages only reach other spectators. false = like the stock chat (dead players see them too).
+SpectatorChatOnlyToSpectators = false
 
 [Commands]
 TagsReload = [ "css_tags_reload" ]
@@ -336,9 +338,9 @@ Rules for API consumers:
 
 Umbrella Tags listens to `say` and `say_team` and answers every public message itself. CounterStrikeSharp stops at the first listener for a command that returns `Handled` or higher, so a plugin whose `say` listener runs after Umbrella Tags would never see the message (an `rtv` or `rank` trigger, a menu number, a gag). Umbrella Tags therefore registers its chat listeners in `OnAllPluginsLoaded`, after every plugin has registered its own in `Load`. If another plugin that listens to `say` is loaded (`css_plugins load`) or hot reloaded after Umbrella Tags, it is registered after Umbrella Tags and stops seeing chat until the server restarts or Umbrella Tags is reloaded after it (`css_plugins reload "Umbrella Tags"`).
 
-Recipients: a message from a player without a living pawn (dead or spectator) is sent only to players who are not alive when `sv_deadtalk`, `sv_allchat` and `sv_full_alltalk` are all false. If any of them is true, or cannot be read, nobody is filtered by alive state. With the CS2 defaults (`sv_deadtalk 0`, `sv_allchat 1`) nothing is filtered, which matches the stock chat. The cvars are read on every message. `say_team` always stays inside the sender's team, and the sender always gets their own line. Bots and SourceTV (GOTV) get no chat line.
+Recipients: with `sv_deadtalk 0`, a message from a player without a living pawn (dead or spectator) is sent only to players who are not alive, like the stock chat. `sv_allchat` does not change this, and `sv_full_alltalk` only affects voice. With `sv_deadtalk 1`, or if it cannot be read, nobody is filtered by alive state. The game mode configs set `sv_deadtalk` (competitive sets it to 1), so set your own value in a config that runs after them, for example `cfg/gamemode_competitive_server.cfg`. The cvar is read on every message. With `[Settings] SpectatorChatOnlyToSpectators = true`, messages from spectators (public and team chat) only reach other spectators, whatever the cvars say. `say_team` always stays inside the sender's team, and the sender always gets their own line. Bots and SourceTV (GOTV) get no chat line.
 
-Not covered: `sv_talk_enemy_dead`, `sv_talk_enemy_living` and the automatic full-alltalk periods (warmup, halftime, match end) are not read.
+Not covered: `sv_talk_enemy_dead` and `sv_talk_enemy_living` are not read.
 
 ## Known limitations
 `ChatSound` currently has no effect. The key is still accepted on `[Default]` and `[[Tags]]`, and `ITagApi.GetPlayerChatSound` / `SetPlayerChatSound` still exist, so existing configs and plugins keep working, but no chat sound is played or muted. It is kept for a future fix.

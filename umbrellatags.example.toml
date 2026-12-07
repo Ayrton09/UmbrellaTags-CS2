@@ -8,6 +8,8 @@ CTName = "{Blue}(CT) "
 # Permissions allowed to use the visibility toggle command.
 # '#' prefix = admin group, otherwise a permission flag. Empty list = no permission required.
 VisibilityPermissions = [ "@css/admin" ]
+# true = spectator messages only reach other spectators. false = like the stock chat (dead players see them too).
+SpectatorChatOnlyToSpectators = false
 
 [Commands]
 TagsReload = [ "css_tags_reload" ]

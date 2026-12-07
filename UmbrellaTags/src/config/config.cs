@@ -183,6 +183,8 @@ public class Settings
     public string TName { get; set; } = "{Yellow}(T) ";
     public string CTName { get; set; } = "{Blue}(CT) ";
     public List<string> VisibilityPermissions { get; set; } = ["@css/admin", "@css/root"];
+    // true: spectator messages only reach other spectators (off = stock chat, dead players see them too)
+    public bool SpectatorChatOnlyToSpectators { get; set; } = false;
     public Dictionary<CsTeam, string> TeamNames = [];
 
     public void Init()

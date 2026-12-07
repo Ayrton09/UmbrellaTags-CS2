@@ -24,7 +24,7 @@ namespace UmbrellaTags;
 public class UmbrellaTagsPlugin : BasePlugin
 {
     public override string ModuleName => "Umbrella Tags";
-    public override string ModuleVersion => "1.0.0";
+    public override string ModuleVersion => "1.0.1";
     public override string ModuleAuthor => "Ayrton09, schwarper, Marchand";
     public override string ModuleDescription => "Scoreboard and chat tags by SteamID, admin group or permission. Based on cs2-tags.";
 
@@ -711,13 +711,12 @@ public class UmbrellaTagsPlugin : BasePlugin
     }
 
     private ConVar<bool>? _deadTalkConVar;
-    private ConVar<bool>? _allChatConVar;
-    private ConVar<bool>? _fullAllTalkConVar;
     private bool _chatCvarsBroken;
 
-    // True only when sv_deadtalk, sv_allchat and sv_full_alltalk are all false. Read on every
-    // message so a change takes effect at once. A cvar that is missing or cannot be read counts as
-    // "do not filter". CS2 defaults (sv_deadtalk 0, sv_allchat 1) therefore filter nothing.
+    // True when sv_deadtalk is false, as in the stock chat. sv_allchat does not lift this (stock CS2
+    // hides dead chat from the living with sv_allchat 1 and sv_deadtalk 0), and sv_full_alltalk is
+    // voice only. Read on every message so a change takes effect at once. A cvar that is missing or
+    // cannot be read counts as "do not filter".
     private bool ShouldHideDeadFromLiving()
     {
         if (_chatCvarsBroken)
@@ -726,12 +725,10 @@ public class UmbrellaTagsPlugin : BasePlugin
         try
         {
             _deadTalkConVar ??= ConVar<bool>.Find("sv_deadtalk");
-            _allChatConVar ??= ConVar<bool>.Find("sv_allchat");
-            _fullAllTalkConVar ??= ConVar<bool>.Find("sv_full_alltalk");
-            if (_deadTalkConVar == null || _allChatConVar == null || _fullAllTalkConVar == null)
+            if (_deadTalkConVar == null)
                 return false;
 
-            return !_deadTalkConVar.Value && !_allChatConVar.Value && !_fullAllTalkConVar.Value;
+            return !_deadTalkConVar.Value;
         }
         catch (Exception ex)
         {
@@ -743,7 +740,7 @@ public class UmbrellaTagsPlugin : BasePlugin
     }
 
     // A message from a player without a living pawn (dead or spectator) only reaches players who are
-    // not alive, and only when sv_deadtalk, sv_allchat and sv_full_alltalk are all false (see
+    // not alive, and only when sv_deadtalk is false (see
     // ShouldHideDeadFromLiving). say_team also needs the same team. The sender always gets the line.
     // The engine's own SourceTV and bot clients are skipped, a failure on one player never stops the rest.
     private void SendChat(CCSPlayerController sender, string line, bool teamMessage)
@@ -751,6 +748,7 @@ public class UmbrellaTagsPlugin : BasePlugin
         try
         {
             bool hideFromLiving = !sender.PawnIsAlive && ShouldHideDeadFromLiving();
+            bool spectatorsOnly = sender.Team == CsTeam.Spectator && Config.Settings.SpectatorChatOnlyToSpectators;
 
             foreach (CCSPlayerController p in Utilities.GetPlayers())
             {
@@ -759,6 +757,9 @@ public class UmbrellaTagsPlugin : BasePlugin
                     if (p.Index != sender.Index)
                     {
                         if (teamMessage && p.Team != sender.Team)
+                            continue;
+
+                        if (spectatorsOnly && p.Team != CsTeam.Spectator)
                             continue;
 
                         if (hideFromLiving && p.PawnIsAlive)

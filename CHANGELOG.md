@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.0.1 (2026-12-07)
+
+### Bug Fixes
+
+* with `sv_deadtalk 0`, living players no longer see what dead players and spectators type when `sv_allchat` is 1, matching the stock chat. 1.0.0 only filtered when `sv_allchat` and `sv_full_alltalk` were also 0, so with the usual settings dead chat reached everyone. The filter now depends on `sv_deadtalk` only (`sv_full_alltalk` is voice only)
+
+### Features
+
+* new `[Settings] SpectatorChatOnlyToSpectators` (default `false`): when `true`, spectator messages only reach other spectators instead of also reaching dead players
+
 ## 1.0.0 (2026-12-03)
 
 First release as Umbrella Tags. Continues cs2-tags 1.2.1 by M-archand, based on the original by schwarper.
