@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.2 (2026-12-29)
+
+### Bug Fixes
+
+* public chat from a living player with an empty `ChatTag` and `NameColor = "{TeamColor}"` no longer shows up completely white. The line started directly with a color code, which CS2 ignores
+
 ## 1.0.1 (2026-12-07)
 
 ### Bug Fixes

@@ -3,7 +3,7 @@
 		<TargetFramework>net10.0</TargetFramework>
 		<AssemblyName>umbrellatags</AssemblyName>
 		<RootNamespace>UmbrellaTags</RootNamespace>
-		<Version>1.0.1</Version>
+		<Version>1.0.2</Version>
 		<ImplicitUsings>enable</ImplicitUsings>
 		<Nullable>enable</Nullable>
 		<OutputPath>$(ProjectDir)..\BuildOutput\plugins\umbrellatags\</OutputPath>

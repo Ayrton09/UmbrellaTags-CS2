@@ -24,7 +24,7 @@ namespace UmbrellaTags;
 public class UmbrellaTagsPlugin : BasePlugin
 {
     public override string ModuleName => "Umbrella Tags";
-    public override string ModuleVersion => "1.0.1";
+    public override string ModuleVersion => "1.0.2";
     public override string ModuleAuthor => "Ayrton09, schwarper, Marchand";
     public override string ModuleDescription => "Scoreboard and chat tags by SteamID, admin group or permission. Based on cs2-tags.";
 
@@ -702,6 +702,10 @@ public class UmbrellaTagsPlugin : BasePlugin
 
         // Send the formatted message
         string formattedMessage = $"{messageProcess.PlayerName}{ChatColors.White}{(messageProcess.Message?.StartsWith(' ') == true ? ":" : ": ")}{messageProcess.Message}";
+
+        // CS2 ignores a color code at the very start of a chat line, which leaves the whole line white
+        if (char.IsControl(formattedMessage[0]))
+            formattedMessage = " " + formattedMessage;
 
         SendChat(player, formattedMessage, messageProcess.TeamMessage);
 
